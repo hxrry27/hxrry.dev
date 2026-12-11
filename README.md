@@ -1,6 +1,6 @@
 # hxrry.dev
 
-my personal homepage: a static site i'm currently hosting on cloudflare pages, plus a few tiny functions for what i'm listening to (Spotify), playing (Steam) and the weather (Open-Meteo). deliberately lightweight
+my personal homepage: a static site i'm currently hosting on cloudflare pages, plus a few tiny functions for what i'm listening to (Spotify), playing and whether i'm online (Discord, through [Lanyard](https://github.com/Phineas/lanyard)) and the weather (Open-Meteo). deliberately lightweight
 
 ## content
 
@@ -8,7 +8,7 @@ projects and work history are markdown files; the build turns them into the home
 
 homepage shows the 2 most recent work roles; `/experience/` shows everything, grouped by employer
 
-using the spotify and steam API's as well as manually amending the books and language. 
+using the spotify and discord API's as well as manually amending the books and language. 
 
 ## privacy
 

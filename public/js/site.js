@@ -232,8 +232,6 @@ if (weatherRow && window.fetch) {
     });
 }
 
-const STATUS = "online";
-
 const statusEl = document.querySelector(".status");
 
 const statusWords = {
@@ -241,11 +239,13 @@ const statusWords = {
   away: { shown: "away" },
   dnd: { shown: "dnd", spoken: "do not disturb" },
   offline: { shown: "offline" },
+  asleep: { shown: "honk mimi", spoken: "asleep" },
 };
 
 const showStatus = (state) => {
   const words = statusWords[state];
-  if (!statusEl || !words) return;
+  statusEl.hidden = !words;
+  if (!words) return;
   statusEl.dataset.status = state;
 
   const text = statusEl.querySelector(".status-text");
@@ -257,10 +257,19 @@ const showStatus = (state) => {
   } else {
     text.textContent = words.shown;
   }
-  statusEl.hidden = false;
 };
 
-showStatus(STATUS);
+if (statusEl && window.fetch) {
+  const loadStatus = () => fetch("/api/status", { headers: { Accept: "application/json" } })
+    .then((res) => res.json())
+    .then((data) => showStatus(data.item && data.item.status))
+    .catch(() => showStatus(null));
+
+  statusEl.hidden = false;
+  loadStatus();
+  setInterval(() => { if (!document.hidden) loadStatus(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStatus(); });
+}
 
 const BORN_YEAR = 2000;
 const ROLLOVER_MONTH = 7;
@@ -285,7 +294,6 @@ if (ageEl) ageEl.textContent = numberInWords(ageOn(new Date()));
 const latelyRows = document.querySelectorAll("[data-lately]");
 
 if (latelyRows.length && window.fetch) {
-  const LINK_HOST = { listening: "open.spotify.com", playing: "store.steampowered.com" };
   const PICTURE = { listening: "now-art", playing: "lately-art" };
 
   const el = (tag, className, text) => {
@@ -323,6 +331,7 @@ if (latelyRows.length && window.fetch) {
   const fill = (li, row, data) => {
     const entry = li.querySelector(".lately-entry");
     const item = data && data.item;
+    const playingNow = Boolean(item) && data.state === "playing";
     const text = el("span", "lately-text");
     if (!item || !item.title) {
       const down = !data || data.status === "unavailable" || data.status === "unconfigured";
@@ -338,28 +347,21 @@ if (latelyRows.length && window.fetch) {
       parts.push(img);
     }
 
-    const playingNow = row === "listening" && data.state === "playing";
     const spoken = row === "listening"
       ? (playingNow ? "listening now on Spotify" : "last played on Spotify")
-      : "recently played on Steam";
+      : (playingNow ? "playing now" : "last played");
     text.append(el("span", "visually-hidden", `${spoken}: `));
 
-    const href = safeLink(item.url, LINK_HOST[row]);
+    const href = safeLink(item.url, "open.spotify.com");
     const title = el(href ? "a" : "span", "lately-title", item.title);
     if (href) Object.assign(title, { href, rel: "noreferrer" });
     text.append(title);
 
     const sub = el("span", "lately-sub");
     const dot = () => { const d = el("span", null, " · "); d.setAttribute("aria-hidden", "true"); return d; };
-    if (row === "listening") {
-      if (item.subtitle) sub.append(item.subtitle);
-      if (playingNow) sub.append(...(item.subtitle ? [dot()] : []), el("span", "lately-now", "now"));
-      else if (item.at) sub.append(...(item.subtitle ? [dot()] : []), when(item.at));
-    } else {
-      const m = Number(item.minutes2weeks);
-      if (item.at) sub.append(when(item.at));
-      if (m > 0) sub.append(...(item.at ? [dot()] : []), `${m >= 60 ? `${Math.round(m / 30) / 2}h` : `${m} min`} this fortnight`);
-    }
+    if (item.subtitle) sub.append(item.subtitle);
+    if (playingNow) sub.append(...(item.subtitle ? [dot()] : []), el("span", "lately-now", "now"));
+    else if (item.at) sub.append(...(item.subtitle ? [dot()] : []), when(item.at));
     if (sub.childNodes.length) text.append(sub);
     entry.replaceChildren(...parts, text);
   };
@@ -374,11 +376,9 @@ if (latelyRows.length && window.fetch) {
 
   latelyRows.forEach(load);
 
-  const listening = document.querySelector('[data-lately="listening"]');
-  if (listening) {
-    setInterval(() => { if (!document.hidden) load(listening); }, 60000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(listening); });
-  }
+  const refresh = () => { if (!document.hidden) latelyRows.forEach(load); };
+  setInterval(refresh, 60000);
+  document.addEventListener("visibilitychange", refresh);
 
   setInterval(() => document.querySelectorAll("time[data-ago]").forEach((t) => {
     const text = ago(t.dateTime);

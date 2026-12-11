@@ -360,6 +360,10 @@ main {
   display: none;
 }
 
+.status:not([data-status]) {
+  visibility: hidden;
+}
+
 .status-dot {
   position: relative;
   flex-shrink: 0;
@@ -372,7 +376,8 @@ main {
 .status[data-status="online"] { --status-colour: var(--online); }
 .status[data-status="away"] { --status-colour: var(--away); }
 .status[data-status="dnd"] { --status-colour: var(--dnd); }
-.status[data-status="offline"] { --status-colour: var(--offline); }
+.status[data-status="offline"],
+.status[data-status="asleep"] { --status-colour: var(--offline); }
 
 .status[data-status="away"] .status-dot {
   -webkit-mask: radial-gradient(circle 0.3rem at 22% 22%, transparent 96%, #000 100%);
@@ -387,7 +392,8 @@ main {
   background: var(--bg);
 }
 
-.status[data-status="offline"] .status-dot {
+.status[data-status="offline"] .status-dot,
+.status[data-status="asleep"] .status-dot {
   background: none;
   border: 2px solid var(--status-colour);
 }
@@ -848,7 +854,7 @@ main {
   color: var(--muted);
 }
 
-.lately-list .steam {
+.lately-list .discord {
   color: var(--text);
 }
 
