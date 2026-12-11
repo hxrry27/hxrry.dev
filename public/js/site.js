@@ -338,7 +338,7 @@ if (latelyRows.length && window.fetch) {
       parts.push(img);
     }
 
-    const playingNow = row === "listening" && data.state === "playing" && !data.stale;
+    const playingNow = row === "listening" && data.state === "playing";
     const spoken = row === "listening"
       ? (playingNow ? "listening now on Spotify" : "last played on Spotify")
       : "recently played on Steam";
