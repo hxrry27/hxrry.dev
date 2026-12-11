@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="scripts/build.mjs">
+  <title>404 · hxrry.dev</title>
+  <meta name="description" content="this page doesn&#39;t exist.">
+
+  <script>
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+
+  <link rel="preload" href="/fonts/jost-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=c4200f63">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <script src="/js/site.js?v=a1670067" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">skip to content</a>
+
+  <header class="site-header">
+    <a class="wordmark" href="/">h<span class="x">x</span>rry<span class="tld">.dev</span></a>
+    <nav aria-label="Main">
+      <a href="/">home</a>
+      <a href="/projects/">projects</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light theme" hidden>
+      <svg class="icon icon-sun" aria-hidden="true"><use href="/icons/icons.svg?v=e73d9ee9#sun"></use></svg>
+      <svg class="icon icon-moon" aria-hidden="true"><use href="/icons/icons.svg?v=e73d9ee9#moon"></use></svg>
+    </button>
+  </header>
+
+  <main id="main" class="page lost-page">
+    <h1>you died!</h1>
+    <p class="lede">you <span class="death">fell out of the world</span> while looking for a page that isn't here.</p>
+    <script>
+      const deaths = ["fell out of the world","fell from a high place","hit the ground too hard","experienced kinetic energy","tried to swim in lava","discovered the floor was lava","went up in flames","burned to death","drowned","froze to death","starved to death","withered away","suffocated in a wall","left the confines of this world","were blown up by a creeper","were slain by a zombie","were shot by a skeleton","were fireballed by a ghast","were stung to death","were pricked to death","were poked to death by a sweet berry bush","were struck by lightning","were squashed by a falling anvil","were impaled on a stalagmite","were skewered by a falling stalactite","were roasted in dragon's breath","were obliterated by a sonically-charged shriek","were killed by [intentional game design]"];
+      document.querySelector(".death").textContent = deaths[Math.floor(Math.random() * deaths.length)];
+    </script>
+    <p class="score">score: <b>404</b></p>
+    <div class="lost-links">
+      <a href="/">respawn</a>
+      <a href="/projects/">spectate my projects</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 harry · <a href="https://github.com/hxrry27/hxrry.dev" rel="noreferrer">source on GitHub</a></p>
+  </footer>
+</body>
+</html>

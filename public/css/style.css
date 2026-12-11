@@ -1261,6 +1261,41 @@ main.page {
   color: var(--muted);
 }
 
+.lost-page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.lost-page .score {
+  color: var(--muted);
+}
+
+.lost-page .score b {
+  color: var(--pink);
+}
+
+.lost-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(100%, 18rem);
+}
+
+.lost-links a {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lost-links a:hover {
+  border-color: var(--pink);
+}
+
 .more-projects {
   margin-top: 3.5rem;
 }
@@ -1268,12 +1303,6 @@ main.page {
 .more-projects .label {
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--line);
-}
-
-.prose {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
 }
 
 .prose > * + * {
