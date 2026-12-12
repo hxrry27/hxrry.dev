@@ -3,6 +3,8 @@
 .dev.vars.*
 .env*
 
+dist/
+
 # Local tooling
 .wrangler/
 node_modules/

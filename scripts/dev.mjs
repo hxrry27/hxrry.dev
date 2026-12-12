@@ -13,7 +13,7 @@ const rebuild = () => {
   clearTimeout(timer);
   timer = setTimeout(build, 150);
 };
-for (const path of ["content", "public/css", "public/js", "public/icons"]) watch(join(root, path), { recursive: true }, rebuild);
+for (const path of ["content", "public"]) watch(join(root, path), { recursive: true }, rebuild);
 watch(join(root, "site.config.json"), rebuild);
 
 const wrangler = spawn("npx", ["--yes", "wrangler@4", "pages", "dev", "--port", "8788"], {
