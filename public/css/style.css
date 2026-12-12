@@ -637,7 +637,8 @@ main {
   height: 1.2rem;
 }
 
-.socials a::after {
+.socials a::after,
+.badge-icon::after {
   content: attr(data-tip);
   position: absolute;
   top: calc(100% + 2px);
@@ -657,7 +658,8 @@ main {
 }
 
 .socials a:hover::after,
-.socials a:focus-visible::after {
+.socials a:focus-visible::after,
+.badge-icon:hover::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -1238,6 +1240,44 @@ main.page {
   margin-top: 1.25rem;
 }
 
+.facts-row .fact-tools,
+.facts-row .fact-skills {
+  flex-basis: 100%;
+}
+
+@media (width >= 40rem) {
+  .facts-row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.35rem 3rem;
+    align-items: start;
+  }
+
+  .facts-row > div {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: 3.5rem auto;
+    column-gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .facts-row > div dd {
+    margin-top: 0;
+  }
+
+  .facts-row .fact-tools {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: block;
+  }
+
+  .facts-row .fact-skills {
+    grid-column: 1 / -1;
+    display: block;
+    margin-top: 0.6rem;
+  }
+}
+
 .facts-row dt {
   font-size: 0.875rem;
   color: var(--muted);
@@ -1349,6 +1389,63 @@ main.page {
   font-weight: 500;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.badge-icon {
+  position: relative;
+  padding: 0.3rem 0.5rem;
+}
+
+.badge-icon .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.badge-icon .docker { color: #2496ed; }
+.badge-icon .javascript { color: #f7df1e; }
+.badge-icon .velocity { color: #1bbae0; }
+.badge-icon .react { color: #61dafb; }
+.badge-icon .postgresql { color: #4169e1; }
+.badge-icon .tailwindcss { color: #06b6d4; }
+.badge-icon .npm { color: #cb3837; }
+.badge-icon .nginx { color: #009639; }
+.badge-icon .html5 { color: #e34f26; }
+.badge-icon .java { color: #e76f00; }
+.badge-icon .purpur { color: #a64dff; }
+.badge-icon .nodedotjs { color: #5fa04e; }
+.badge-icon .redis { color: #ff4438; }
+.badge-icon .reactquery { color: #ff4154; }
+.badge-icon .python { color: #3776ab; }
+.badge-icon .githubactions { color: #2088ff; }
+.badge-icon .discord { color: #5865f2; }
+.badge-icon .go { color: #00add8; }
+.badge-icon .wails { color: #df0000; }
+.badge-icon .svelte { color: #ff3e00; }
+.badge-icon .typescript { color: #3178c6; }
+.badge-icon .vite { color: #9135ff; }
+.badge-icon .apachemaven { color: #c71a36; }
+.badge-icon .nextdotjs,
+.badge-icon .github,
+.badge-icon .shadcnui,
+.badge-icon .motion,
+.badge-icon .threedotjs,
+.badge-icon .sqlite,
+.badge-icon .gradle { color: var(--text); }
+
+[data-theme="dark"] .badge-icon .postgresql { color: #7d9cf0; }
+[data-theme="dark"] .badge-icon .python { color: #5a9bd5; }
+[data-theme="dark"] .badge-icon .apachemaven { color: #e0475f; }
+[data-theme="light"] .badge-icon .react { color: #1a9cc2; }
+[data-theme="light"] .badge-icon .tailwindcss { color: #0891b2; }
+[data-theme="light"] .badge-icon .velocity { color: #0e94b8; }
+
+.badge-more span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .badge-skill::before {

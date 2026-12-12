@@ -189,6 +189,16 @@ const lucide = (value) => (/^[a-z0-9-]{1,40}$/.test(text(value)) ? text(value) :
 
 const slugify = (value) => text(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+const period = (d, file) => {
+  const start = readDate(d.start, file, "start");
+  const endRaw = text(d.end).toLowerCase();
+  const current = isTrue(d.current) || endRaw === "now" || endRaw === "present";
+  const end = current || endRaw === "" ? null : readDate(d.end, file, "end");
+  return { start, end, current };
+};
+
+const STATUSES = ["upcoming", "live", "archived", "past"];
+
 const projects = [];
 for (const entry of readFolder("projects")) {
   const d = entry.data;
@@ -199,20 +209,24 @@ for (const entry of readFolder("projects")) {
   if (projects.some((p) => p.slug === slug)) { warn(entry.file, `slug "${slug}" is already used; skipped`); continue; }
   const url = safeUrl(text(d.url), { allowRelative: false, allowMailto: false });
   if (text(d.url) && !url) warn(entry.file, `url "${text(d.url)}" isn't an http(s) address; ignored`);
+  const status = text(d.status).toLowerCase();
+  if (status && !STATUSES.includes(status)) warn(entry.file, `status "${status}" should be ${STATUSES.join(", ")}; ignored`);
+  const dates = period(d, entry.file);
   projects.push({
     title, slug, url,
     tools: [...list(d.tools), ...list(d.tags)],
     skills: list(d.skills),
     summary: text(d.summary),
-    status: text(d.status),
-    date: readDate(d.date, entry.file, "date"),
+    status: STATUSES.includes(status) ? status : "",
+    ...dates,
+    current: dates.current || status === "live",
     pinned: isTrue(d.pinned),
     body: entry.body,
     file: entry.file,
   });
 }
-const byDate = (a, b) => (b.date?.key ?? -1) - (a.date?.key ?? -1) || a.title.localeCompare(b.title);
-projects.sort(byDate);
+const lastActive = (p) => (p.current ? Infinity : (p.end ?? p.start)?.key ?? -1);
+projects.sort((a, b) => lastActive(b) - lastActive(a) || a.title.localeCompare(b.title));
 
 const roles = [];
 for (const entry of readFolder("experience")) {
@@ -226,11 +240,8 @@ for (const entry of readFolder("experience")) {
   const company = text(d.company) || text(d.institution) || text(d.organisation);
   const role = text(d.role) || text(d.course) || text(d.title);
   if (!company || !role) { warn(entry.file, "needs an employer (or institution) and a role (or course); skipped"); continue; }
-  const start = readDate(d.start, entry.file, "start");
+  const { start, end, current: ongoing } = period(d, entry.file);
   if (!start) warn(entry.file, "no start date, so it's sorted last");
-  const endRaw = text(d.end).toLowerCase();
-  const ongoing = isTrue(d.current) || endRaw === "now" || endRaw === "present";
-  const end = ongoing || endRaw === "" ? null : readDate(d.end, entry.file, "end");
   const order = text(d.order) === "" ? null : Number(d.order);
   const logo = safeUrl(text(d.logo), { allowMailto: false });
   if (text(d.logo) && (!logo || /^https?:/i.test(logo))) warn(entry.file, `logo "${text(d.logo)}" should be a path inside public/; ignored`);
@@ -261,35 +272,51 @@ const YEAR = new Date().getFullYear();
 
 const icon = (p, id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="${p}icons/icons.svg#${id}"></use></svg>`;
 
-const badges = (item, { limit = null, enabled = true } = {}) => {
+const TOOL_ICONS = {
+  Docker: "docker", "Next.js": "nextdotjs", JavaScript: "javascript", Velocity: "velocity", GitHub: "github",
+  React: "react", PostgreSQL: "postgresql", "Tailwind CSS": "tailwindcss", npm: "npm", nginx: "nginx", HTML: "html5",
+  Java: "java", PurpurMC: "purpur", "Node.js": "nodedotjs", Redis: "redis", SQLite: "sqlite", "shadcn/ui": "shadcnui",
+  "Three.js": "threedotjs", "TanStack Query": "reactquery", Python: "python", "GitHub Actions": "githubactions",
+  Discord: "discord", Maven: "apachemaven", Gradle: "gradle",
+  Go: "go", Wails: "wails", Svelte: "svelte", TypeScript: "typescript", Vite: "vite",
+  "Framer Motion": "motion",
+};
+
+const badges = (item, { p = "", limit = null, enabled = true } = {}) => {
   if (!enabled) return "";
-  const all = [...item.tools.map((name) => ({ name, kind: "tool" })), ...item.skills.map((name) => ({ name, kind: "skill" }))];
+  const tools = [...item.tools.filter((name) => TOOL_ICONS[name]), ...item.tools.filter((name) => !TOOL_ICONS[name])];
+  const all = [...tools.map((name) => ({ name, kind: "tool" })), ...item.skills.map((name) => ({ name, kind: "skill" }))];
   if (!all.length) return "";
-  const shown = limit ? all.slice(0, limit) : all;
   const label = item.tools.length && item.skills.length ? "tools and skills" : item.tools.length ? "tools" : "skills";
-  return `<ul class="badges" aria-label="${label}">${shown.map((b) => `<li class="badge badge-${b.kind}">${escapeHtml(b.name)}</li>`).join("")}</ul>`;
+  const badge = ({ name, kind }) => TOOL_ICONS[name] && kind === "tool"
+    ? `<li class="badge badge-icon" data-tip="${escapeHtml(name)}">${icon(p, TOOL_ICONS[name], `icon icon-brand ${TOOL_ICONS[name]}`)}<span class="visually-hidden">${escapeHtml(name)}</span></li>`
+    : `<li class="badge badge-${kind}">${escapeHtml(name)}</li>`;
+  const hidden = limit && all.length > limit ? all.length - limit : 0;
+  const more = hidden ? `<li class="badge badge-icon badge-more" data-tip="${hidden} more"><span aria-hidden="true">+${hidden}</span><span class="visually-hidden">and ${hidden} more</span></li>` : "";
+  return `<ul class="badges" aria-label="${label}">${all.slice(0, hidden ? limit : all.length).map(badge).join("")}${more}</ul>`;
 };
 
 const projectRow = (p, project, { limit = null } = {}) => {
-  const tags = badges(project, { limit, enabled: config.badges.projects });
+  const tags = badges({ tools: project.tools, skills: [] }, { p, limit, enabled: config.badges.projects });
   return `
           <li>
             <a href="${p}projects/${project.slug}/">
               <span class="project-text">
                 <span class="project-name">${escapeHtml(project.title)}</span>${project.summary ? `
                 <span class="project-summary">${escapeHtml(project.summary)}</span>` : ""}
-              </span>${project.date ? `
-              <span class="project-meta">${project.date.year}</span>` : ""}
+              </span>${project.start ? `
+              <span class="project-meta">${escapeHtml(dateRange(project, false))}</span>` : ""}
               ${icon(p, "arrow-right", "icon go")}
             </a>${tags ? `
             ${tags}` : ""}
           </li>`;
 };
 
-const roleDates = (role, long) => {
+const dateRange = (item, long) => {
   const show = long ? monthYear : (d) => `${d.year}`;
-  const start = role.start ? show(role.start) : "";
-  const end = role.current ? "now" : role.end ? show(role.end) : "";
+  const start = item.start ? show(item.start) : "";
+  if (item.current) return start && `since ${start}`;
+  const end = item.end ? show(item.end) : "";
   if (!long && start && start === end) return start;
   return [start, end].filter(Boolean).join(" - ");
 };
@@ -351,7 +378,7 @@ const homeRole = (role) => `
               <span class="home-role-title">${escapeHtml(role.role)}</span>
               <span class="home-role-org">${escapeHtml(role.company)}</span>
             </span>
-            <span class="role-dates">${escapeHtml(roleDates(role, false))}</span>
+            <span class="role-dates">${escapeHtml(dateRange(role, false))}</span>
           </li>`;
 
 const moreLink = (href, what) => `<a class="more" href="${href}">
@@ -374,7 +401,7 @@ const homeProjects = () => {
           ${PROJECTS_NOTE}
           ${moreLink("projects/", "projects")}
         </div>
-        <ul class="project-list">${pinned.map((project) => projectRow("", project, { limit: 3 })).join("")}
+        <ul class="project-list">${pinned.map((project) => projectRow("", project, { limit: 6 })).join("")}
         </ul>
       </section>
 `;
@@ -447,14 +474,15 @@ ${projects.length
 });
 
 const casePage = (project) => {
+  const archived = project.url.match(/^https:\/\/web\.archive\.org\/web\/\d+\/(.+)$/);
   const site = project.url
-    ? `<a href="${escapeHtml(project.url)}" rel="noreferrer">${escapeHtml(project.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""))}${icon("../../", "arrow-up-right")}</a>`
+    ? `<a href="${escapeHtml(project.url)}" rel="noreferrer">${escapeHtml((archived ? archived[1] : project.url).replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""))}${icon("../../", "arrow-up-right")}</a>`
     : "";
   const facts = [
     ["status", project.status ? escapeHtml(project.status) : ""],
-    ["year", project.date ? escapeHtml(monthYear(project.date)) : ""],
+    ["when", project.start ? escapeHtml(dateRange(project, true)) : ""],
     ["site", site],
-    ["tools", config.badges.projects ? badges({ tools: project.tools, skills: [] }) : ""],
+    ["tools", config.badges.projects ? badges({ tools: project.tools, skills: [] }, { p: "../../" }) : ""],
     ["skills", config.badges.projects ? badges({ tools: [], skills: project.skills }) : ""],
   ].filter(([, value]) => value);
   const body = markdown(project.body);
@@ -470,7 +498,7 @@ const casePage = (project) => {
       <h1>${escapeHtml(project.title)}</h1>${project.summary ? `
       <p class="lede">${escapeHtml(project.summary)}</p>` : ""}${facts.length ? `
       <dl class="facts-row">${facts.map(([label, value]) => `
-        <div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}
+        <div class="fact-${label}"><dt>${label}</dt><dd>${value}</dd></div>`).join("")}
       </dl>` : ""}
     </header>
 ${body ? `    <div class="prose">
@@ -486,12 +514,12 @@ ${body}
 };
 
 const timelineEntry = (p, role) => {
-  const meta = [roleDates(role, true), role.type].filter(Boolean).map(escapeHtml).join(` <span aria-hidden="true">·</span> `);
+  const meta = [dateRange(role, true), role.type].filter(Boolean).map(escapeHtml).join(` <span aria-hidden="true">·</span> `);
   const head = `
                 <span class="entry-title">${escapeHtml(role.role)}</span>${meta ? `
                 <span class="entry-meta">${meta}</span>` : ""}`;
   const detail = [role.summary ? `<p>${escapeHtml(role.summary)}</p>` : "", markdown(role.body)].filter(Boolean).join("\n");
-  const tags = badges(role, { enabled: config.badges.experience });
+  const tags = badges(role, { p, enabled: config.badges.experience });
   const main = detail
     ? `
               <details class="entry-details">

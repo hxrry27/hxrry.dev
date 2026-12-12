@@ -2,12 +2,13 @@
 title: ValeSMP
 slug: valesmp
 summary: a community minecraft survival server and its website.
-status:
-date:
+status: archived
+start: 2025-06
+end: 2026-12
 pinned: true
-tools: [Docker, Next.js, Java, JavaScript, Velocity, PurpurMC, GitHub]
-skills: [community management]
-url: https://www.valesmp.com/
+tools: [Java, Maven, Gradle, PurpurMC, Velocity, Python, Discord, SQLite, Docker, Next.js, JavaScript, GitHub, GitHub Actions]
+skills: [community management, server administration, plugin development, network setup, shader development, Discord bots, event planning, moderation, open source]
+url: https://web.archive.org/web/20261212003553/https://www.valesmp.com/
 ---
 
 # what it was

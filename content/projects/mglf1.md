@@ -2,11 +2,11 @@
 title: MGLF1
 slug: mglf1
 summary: a telemetry and stats site for the F1 league i help run with my mates.
-status:
-date:
+status: live
+start: 2025
 pinned: true
-tools: [JavaScript, React, PostgreSQL, Tailwind CSS, Next.js, npm, nginx, HTML]
-skills: [data analytics]
+tools: [JavaScript, React, Next.js, Node.js, PostgreSQL, Redis, SQLite, Tailwind CSS, shadcn/ui, Three.js, Framer Motion, TanStack Query, Python, Docker, nginx, GitHub Actions, Discord, npm, HTML]
+skills: [data analytics, data visualisation, full-stack development, database design, 3D graphics, UI design, CI/CD, self-hosting, performance optimisation, league management]
 url: https://www.mglf1.co.uk/
 ---
 
