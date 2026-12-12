@@ -340,7 +340,7 @@ if (latelyRows.length && window.fetch) {
       return;
     }
     const parts = [];
-    if (typeof item.image === "string" && item.image.startsWith("/api/art/")) {
+    if (typeof item.image === "string" && /^\/(api\/art|media)\//.test(item.image)) {
       const img = el("img", PICTURE[row]);
       Object.assign(img, { src: item.image, alt: "", width: 32, height: 32, decoding: "async" });
       img.addEventListener("error", () => img.remove());
